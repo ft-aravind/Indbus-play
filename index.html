@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07130f" />
+    <meta name="description" content="INDBUS PLAY, a 3D Indian bus driving simulator." />
+    <title>INDBUS PLAY | Indian Bus Simulator</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="loading">Preparing your route…</div>
+      <div id="hud" class="hidden">
+        <header class="topbar">
+          <div><strong>INDBUS PLAY</strong><small>KERALA • FREE DRIVE</small></div>
+          <div class="speed"><span id="speed">0</span><small>KM/H</small></div>
+          <button id="camera" aria-label="Change camera">CAM</button>
+          <button id="pause" aria-label="Pause game">Ⅱ</button>
+        </header>
+        <div id="status">IGNITION READY</div>
+        <div class="controls">
+          <div class="steering">
+            <button data-control="left" aria-label="Steer left">◀</button>
+            <button data-control="right" aria-label="Steer right">▶</button>
+          </div>
+          <div class="pedals">
+            <button data-control="brake" class="brake">BRAKE</button>
+            <button data-control="accelerate" class="accelerate">ACCELERATE</button>
+          </div>
+        </div>
+      </div>
+      <div id="pause-screen" class="overlay hidden">
+        <section><p class="eyebrow">INDBUS PLAY</p><h1>PAUSED</h1><p>Your route is waiting.</p><button id="resume">RESUME DRIVE</button></section>
+      </div>
+      <div id="error" class="overlay hidden"><section><h1>Unable to start</h1><p id="error-message"></p></section></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
