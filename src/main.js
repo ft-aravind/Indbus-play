@@ -84,9 +84,9 @@ function startGame() {
 
   // Rapier rigid-body chassis with a visual Indian intercity bus body.
   const world = new RAPIER.World({x:0,y:-9.81,z:0});
-  const floorBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.25,0));
+  const floorBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.03,0));
   world.createCollider(RAPIER.ColliderDesc.cuboid(300,.1,300),floorBody);
-  const chassis = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,1.05,0).setLinearDamping(1.8).setAngularDamping(5).lockRotations());
+  const chassis = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,.92,0).setLinearDamping(1.8).setAngularDamping(5).lockRotations());
   chassis.setEnabledTranslations(true,true,true);
   world.createCollider(RAPIER.ColliderDesc.cuboid(1.18,.85,3.5).setMass(12500).setFriction(1.1),chassis);
 
@@ -126,10 +126,10 @@ function startGame() {
     if(e.key==='Escape')togglePause();
   });
   addEventListener('keyup',e=>{
-    const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake'};
+    const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake',x:'reverse'};
     if(map[e.key])setControl(map[e.key],false);
   });
-  document.querySelectorAll('[data-control]').forEach(button=>{
+  addEventListener('blur',()=>Object.keys(keys).forEach(name=>setControl(name,false)));\n  document.querySelectorAll('[data-control]').forEach(button=>{
     const name=button.dataset.control;
     const down=e=>{e.preventDefault();button.setPointerCapture?.(e.pointerId);setControl(name,true);};
     const up=e=>{e.preventDefault();setControl(name,false);};
