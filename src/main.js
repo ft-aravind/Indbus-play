@@ -623,7 +623,32 @@ function startGame() {
   }
   const keys={left:false,right:false,accelerate:false,brake:false,reverse:false};
   let paused=false, cockpit=false, steer=0, speed=0, heading=0;
+  let wheelRotation=0, wheelActive=false, wheelPointerAngle=0;
+  const steeringWheel=document.querySelector('#steering-wheel');
   const setControl=(name,value)=>{keys[name]=value;};
+  const pointerAngle=e=>{const r=steeringWheel.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2));};
+  steeringWheel.addEventListener('pointerdown',e=>{
+    e.preventDefault();wheelActive=true;wheelPointerAngle=pointerAngle(e);
+    steeringWheel.setPointerCapture(e.pointerId);
+  });
+  steeringWheel.addEventListener('pointermove',e=>{
+    if(!wheelActive)return;
+    e.preventDefault();
+    const nextAngle=pointerAngle(e);
+    let delta=nextAngle-wheelPointerAngle;
+    if(delta>Math.PI)delta-=Math.PI*2;
+    if(delta<-Math.PI)delta+=Math.PI*2;
+    wheelRotation=THREE.MathUtils.clamp(wheelRotation+delta*180/Math.PI,-165,165);
+    wheelPointerAngle=nextAngle;
+  });
+  const releaseWheel=()=>{wheelActive=false;};
+  steeringWheel.addEventListener('pointerup',releaseWheel);
+  steeringWheel.addEventListener('pointercancel',releaseWheel);
+  steeringWheel.addEventListener('lostpointercapture',releaseWheel);
+  steeringWheel.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();wheelRotation=THREE.MathUtils.clamp(wheelRotation+(e.key==='ArrowLeft'?-18:18),-165,165);}
+    if(e.key==='Home'){wheelRotation=0;}
+  });
   addEventListener('keydown',e=>{
     const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake',x:'reverse'};
     if(map[e.key]){e.preventDefault();setControl(map[e.key],true);}
@@ -691,8 +716,11 @@ function startGame() {
       else speed *= Math.max(0,1-0.75*dt);
       speed=THREE.MathUtils.clamp(speed,-5,25);
       if(Math.abs(speed)<.08)speed=0;
-      const steerInput=(keys.left?1:0)-(keys.right?1:0);
-      steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
+      if(!wheelActive)wheelRotation=THREE.MathUtils.damp(wheelRotation,0,4.2,dt);
+      const steerInput=THREE.MathUtils.clamp(wheelRotation/135,-1,1);
+      steer=THREE.MathUtils.damp(steer,steerInput,7.5,dt);
+      steeringWheel.style.setProperty('--wheel-rotation',wheelRotation+'deg');
+      steeringWheel.setAttribute('aria-valuenow',String(Math.round(steer*100)));
       heading -= steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
       const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
       const nextX=THREE.MathUtils.clamp(busX+forwardX*speed*dt,-430,430);
