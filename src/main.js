@@ -129,7 +129,8 @@ function startGame() {
     const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake',x:'reverse'};
     if(map[e.key])setControl(map[e.key],false);
   });
-  addEventListener('blur',()=>Object.keys(keys).forEach(name=>setControl(name,false)));\n  document.querySelectorAll('[data-control]').forEach(button=>{
+  addEventListener('blur',()=>Object.keys(keys).forEach(name=>setControl(name,false)));
+  document.querySelectorAll('[data-control]').forEach(button=>{
     const name=button.dataset.control;
     const down=e=>{e.preventDefault();button.setPointerCapture?.(e.pointerId);setControl(name,true);};
     const up=e=>{e.preventDefault();setControl(name,false);};
