@@ -166,22 +166,6 @@ function startGame() {
       verge.position.set(side*42,-.115,z+4);scene.add(verge);
     }
   }
-  // Collector-road edge barriers are interrupted at every cross street to preserve junction access.
-  const collectorGaps=[[-195,-185],[-155,-145],[-105,-95],[-75,-65],[-5,5],[25,35],[95,105],[115,125],[185,195]];
-  for(const x of [-35.8,-24.2,24.2,35.8]){
-    let start=-210;
-    for(const [a,b] of collectorGaps){
-      if(a>start){
-        const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+a)/2));
-        world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(a-start)/2),rb);
-      }
-      start=b;
-    }
-    if(start<210){
-      const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+210)/2));
-      world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(210-start)/2),rb);
-    }
-  }
   // Extend the town fabric with clustered homes, shops, palms and utility poles.
   const townPalette=[0xd7b995,0xc6d2b9,0xd8c8a5,0xb9c9c5,0xe0bca1];
   for(let z=-185;z<=185;z+=37){
@@ -471,6 +455,22 @@ function startGame() {
     }
   }
 
+  // Collector-road edge barriers are interrupted at every cross street to preserve junction access.
+  const collectorGaps=[[-195,-185],[-155,-145],[-139,-125],[-105,-95],[-75,-65],[-55,-41],[-5,5],[25,35],[45,59],[95,105],[115,125],[141,155],[185,195]];
+  for(const x of [-35.8,-24.2,24.2,35.8]){
+    let start=-210;
+    for(const [a,b] of collectorGaps){
+      if(a>start){
+        const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+a)/2));
+        world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(a-start)/2),rb);
+      }
+      start=b;
+    }
+    if(start<210){
+      const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+210)/2));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(210-start)/2),rb);
+    }
+  }
   const keys={left:false,right:false,accelerate:false,brake:false,reverse:false};
   let paused=false, cockpit=false, steer=0, speed=0, heading=0;
   const setControl=(name,value)=>{keys[name]=value;};
