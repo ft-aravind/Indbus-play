@@ -330,6 +330,27 @@ function startGame() {
   });
   function toggleCamera(){cockpit=!cockpit;document.querySelector('#camera').textContent=cockpit?'CHASE':'COCKPIT';}
   function togglePause(){paused=!paused;pauseScreen.classList.toggle('hidden',!paused);status.textContent=paused?'GAME PAUSED':'FREE DRIVE';}
+  const fullscreenButton=document.querySelector('#fullscreen');
+  async function enterDrivingView(){
+    try{
+      if(!document.fullscreenElement){
+        const target=document.documentElement;
+        if(target.requestFullscreen) await target.requestFullscreen({navigationUI:'hide'});
+      }
+      // Android Chrome supports orientation locking after entering fullscreen on many devices.
+      try{await screen.orientation?.lock?.('landscape');}catch(_){/* Device/browser may require manual rotation. */}
+      fullscreenButton.textContent=document.fullscreenElement?'EXIT':'FULL';
+    }catch(_){
+      status.textContent='USE LANDSCAPE • FULLSCREEN UNAVAILABLE';
+    }
+  }
+  fullscreenButton.addEventListener('click',enterDrivingView);
+  document.addEventListener('fullscreenchange',()=>{
+    fullscreenButton.textContent=document.fullscreenElement?'EXIT':'FULL';
+    if(!document.fullscreenElement){
+      try{screen.orientation?.unlock?.();}catch(_){}
+    }
+  });
   document.querySelector('#camera').addEventListener('click',toggleCamera);
   document.querySelector('#pause').addEventListener('click',togglePause);
   document.querySelector('#resume').addEventListener('click',togglePause);
