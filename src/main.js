@@ -235,6 +235,79 @@ function startGame() {
     for(let z=-320;z<=320;z+=22) palm(side*(300+(z%2?8:-8)),z,.85);
   }
 
+  // River corridor and a series of bridge crossings connect the outer districts.
+  const riverMat = new THREE.MeshStandardMaterial({color:0x347f91,roughness:.22,metalness:.12});
+  const river = new THREE.Mesh(new THREE.PlaneGeometry(900,34),riverMat);
+  river.rotation.x=-Math.PI/2; river.position.set(0,-.27,-285); scene.add(river);
+  const riverBed = new THREE.Mesh(new THREE.PlaneGeometry(900,48),mat(0x536d52));
+  riverBed.rotation.x=-Math.PI/2; riverBed.position.set(0,-.34,-285); scene.add(riverBed);
+  for(const side of [-1,1]){
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(900,.45,5),mat(0x786e50));
+    bank.position.set(0,-.05,-285+side*19.5); scene.add(bank);
+    for(let x=-420;x<=420;x+=18){
+      const reed = new THREE.Mesh(new THREE.ConeGeometry(.13,1.1,5),mat(0x557442));
+      reed.position.set(x,-.05,-285+side*(17+(x%3)*.3)); reed.rotation.z=.12; scene.add(reed);
+    }
+  }
+  // Bridge decks align with every north-south avenue crossing the river.
+  for(const x of outerRoadXs){
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(11,.34,42),mat(0x777c7b,.72));
+    deck.position.set(x,.02,-285); deck.receiveShadow=true; scene.add(deck);
+    for(const side of [-1,1]){
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(.18,.72,42),mat(0xd4d1c3,.55));
+      rail.position.set(x+side*5.25,.48,-285); rail.castShadow=true; scene.add(rail);
+      for(let z=-303;z<=-267;z+=9){
+        const post = new THREE.Mesh(new THREE.BoxGeometry(.22,.9,.22),mat(0xb9b8ad,.6));
+        post.position.set(x+side*5.25,.5,z); scene.add(post);
+      }
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(.75,2.1,.8),mat(0x777b76));
+      pier.position.set(x+side*3.7,-.9,-285); scene.add(pier);
+    }
+  }
+  // Curving rural roads branch beyond the planned town grid into greener villages.
+  const ruralRoadMat = asphalt.clone();
+  const ruralRoutes = [
+    [[-250,-330],[-315,-365],[-355,-420],[-405,-455]],
+    [[250,-170],[315,-145],[360,-95],[405,-65]],
+    [[-250,170],[-310,205],[-355,255],[-405,300]],
+    [[250,250],[310,275],[350,330],[405,375]]
+  ];
+  for(const route of ruralRoutes){
+    for(let i=0;i<route.length-1;i++){
+      const [ax,az]=route[i], [bx,bz]=route[i+1];
+      const dx=bx-ax,dz=bz-az, len=Math.hypot(dx,dz), angle=Math.atan2(dx,dz);
+      const segment=new THREE.Mesh(new THREE.PlaneGeometry(8.5,len+2),ruralRoadMat);
+      segment.rotation.x=-Math.PI/2; segment.rotation.z=-angle;
+      segment.position.set((ax+bx)/2,-.07,(az+bz)/2); segment.receiveShadow=true; scene.add(segment);
+      for(const side of [-1,1]){
+        const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.7,.07,len),soil);
+        shoulder.position.set((ax+bx)/2+side*4.6,-.11,(az+bz)/2);
+        shoulder.rotation.y=angle; scene.add(shoulder);
+      }
+    }
+    for(let i=0;i<route.length;i++){
+      const [x,z]=route[i];
+      palm(x+10,z+8,.9); palm(x-12,z-10,.8);
+      if(i%2===0) house(x+17,z-14,0xd7c19b,true);
+    }
+  }
+  // Paddy fields, ponds and tree clusters mark the transition from town to countryside.
+  const fieldMat=[mat(0x78945a),mat(0x8a9b5d),mat(0x6f8950)];
+  for(let i=0;i<26;i++){
+    const side=i%2===0?-1:1;
+    const x=side*(330+(i%4)*24);
+    const z=-360+Math.floor(i/2)*28;
+    const field=new THREE.Mesh(new THREE.PlaneGeometry(18+(i%3)*5,20+(i%4)*4),fieldMat[i%3]);
+    field.rotation.x=-Math.PI/2; field.position.set(x,-.13,z); scene.add(field);
+    for(let k=0;k<3;k++) palm(x+side*(8+k*3),z-7+k*7,.62+(k%2)*.08);
+  }
+  const pond=new THREE.Mesh(new THREE.CircleGeometry(13,32),riverMat);
+  pond.rotation.x=-Math.PI/2; pond.position.set(-365,-.22,80); scene.add(pond);
+  for(let i=0;i<12;i++){
+    const angle=i*Math.PI/6;
+    palm(-365+Math.cos(angle)*17,80+Math.sin(angle)*17,.72);
+  }
+
   // Small drainage channels and concrete culvert markers along the road.
   for(const x of [-9.1,9.1]){
     const drain=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,800),mat(0x777d70));
