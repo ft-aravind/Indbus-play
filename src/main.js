@@ -195,31 +195,106 @@ function startGame() {
   world.createCollider(RAPIER.ColliderDesc.cuboid(1.18,.85,3.5).setMass(12500).setFriction(1.1),chassis);
 
   const bus = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(2.35,2.35,7),new THREE.MeshStandardMaterial({color:0xe9e7dc,roughness:.38,metalness:.08}));
+  const shellMat = new THREE.MeshStandardMaterial({color:0xe9e7dc,roughness:.34,metalness:.12});
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.35,2.35,7),shellMat);
   body.position.y=1.45; body.castShadow=true; body.receiveShadow=true; bus.add(body);
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(2.38,.48,7.02),mat(0x176b49,.42)); lower.position.y=.45; lower.castShadow=true; bus.add(lower);
-  const windowMat=new THREE.MeshPhysicalMaterial({color:0x18313b,metalness:.18,roughness:.16,clearcoat:.8,clearcoatRoughness:.12});
-  for(let z=-2.7;z<=2.71;z+=.92){
-    const w=new THREE.Mesh(new THREE.BoxGeometry(2.365,1.05,.76),windowMat);
-    w.position.set(0,2.12,z); bus.add(w);
+  // Deep green lower skirt, bumpers and layered exterior trim.
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(2.39,.48,7.04),mat(0x126342,.38));
+  lower.position.y=.45; lower.castShadow=true; bus.add(lower);
+  const beltline=new THREE.Mesh(new THREE.BoxGeometry(2.39,.13,7.06),mat(0xd5b94f,.34));
+  beltline.position.set(0,1.08,0);bus.add(beltline);
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(2.37,.09,6.85),mat(0xc5c4b8,.42));
+  sill.position.set(0,.82,0);bus.add(sill);
+  const windowMat=new THREE.MeshPhysicalMaterial({color:0x18313b,metalness:.16,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
+  const glassTrim=mat(0xd5d6ce,.32);
+  // Individual side windows sit on both sides of the coach instead of across its body.
+  for(const side of [-1,1]){
+    for(let z=-2.65;z<=2.66;z+=.91){
+      const trim=new THREE.Mesh(new THREE.BoxGeometry(.055,1.16,.82),glassTrim);
+      trim.position.set(side*1.185,2.08,z);bus.add(trim);
+      const pane=new THREE.Mesh(new THREE.BoxGeometry(.065,1.02,.69),windowMat);
+      pane.position.set(side*1.218,2.08,z);bus.add(pane);
+      const divider=new THREE.Mesh(new THREE.BoxGeometry(.07,1.04,.045),mat(0x28383a,.4));
+      divider.position.set(side*1.255,2.08,z);bus.add(divider);
+    }
+    // Continuous lower side rub rail and small luggage-bay panels.
+    const rub=new THREE.Mesh(new THREE.BoxGeometry(.055,.07,6.75),mat(0x263638,.5));
+    rub.position.set(side*1.205,.68,0);bus.add(rub);
+    for(const z of [-1.65,-.15,1.35]){
+      const hatch=new THREE.Mesh(new THREE.BoxGeometry(.035,.32,.82),mat(0xd0d0c6,.5));
+      hatch.position.set(side*1.205,.34,z);bus.add(hatch);
+    }
   }
-  const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(2.1,.9,.05),windowMat); frontGlass.position.set(0,2.12,3.53); bus.add(frontGlass);
-  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.4,.22,.18),mat(0x202728)); bumper.position.set(0,.35,3.55); bus.add(bumper);
-  const beltline=new THREE.Mesh(new THREE.BoxGeometry(2.39,.12,7.04),mat(0xd5b94f,.4));beltline.position.set(0,1.05,0);bus.add(beltline);
-  const grille=new THREE.Mesh(new THREE.BoxGeometry(1.05,.35,.08),mat(0x263337,.55));grille.position.set(0,.58,3.57);bus.add(grille);
-  const mirrorMat=mat(0x252d2e,.35);
+  // Panoramic split windscreen, destination board and detailed front fascia.
+  const frontFrame=new THREE.Mesh(new THREE.BoxGeometry(2.18,1.12,.07),glassTrim);
+  frontFrame.position.set(0,2.1,3.535);bus.add(frontFrame);
+  const frontGlass=new THREE.Mesh(new THREE.BoxGeometry(2.02,.94,.045),windowMat);
+  frontGlass.position.set(0,2.12,3.58);bus.add(frontGlass);
+  const windDivider=new THREE.Mesh(new THREE.BoxGeometry(.035,.94,.055),mat(0x263638,.4));
+  windDivider.position.set(0,2.12,3.61);bus.add(windDivider);
+  const destination=new THREE.Mesh(new THREE.BoxGeometry(1.55,.32,.08),mat(0x152523,.4));
+  destination.position.set(0,2.77,3.55);bus.add(destination);
+  const destinationText=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.025),mat(0xe5d99a,.4));
+  destinationText.position.set(0,2.77,3.6);bus.add(destinationText);
+  const bumper=new THREE.Mesh(new THREE.BoxGeometry(2.4,.23,.2),mat(0x202728,.48));
+  bumper.position.set(0,.32,3.58);bus.add(bumper);
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(.92,.38,.08),mat(0x263337,.55));
+  grille.position.set(0,.65,3.59);bus.add(grille);
+  for(let i=0;i<5;i++){
+    const slat=new THREE.Mesh(new THREE.BoxGeometry(.78,.025,.035),mat(0x89918d,.4));
+    slat.position.set(0,.52+i*.065,3.64);bus.add(slat);
+  }
+  const headMat=new THREE.MeshPhysicalMaterial({color:0xfff0c7,emissive:0x8b6b28,emissiveIntensity:.35,roughness:.2});
+  const indicatorMat=new THREE.MeshStandardMaterial({color:0xffa33a,emissive:0x8b3c08});
+  for(const x of [-.88,.88]){
+    const lamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.22,.09),headMat);lamp.position.set(x,.78,3.6);bus.add(lamp);
+    const indicator=new THREE.Mesh(new THREE.BoxGeometry(.2,.1,.08),indicatorMat);indicator.position.set(x,.55,3.61);bus.add(indicator);
+    const wiper=new THREE.Mesh(new THREE.BoxGeometry(.78,.035,.035),mat(0x202829,.5));
+    wiper.position.set(x*.43,1.67,3.62);wiper.rotation.z=x<0?-.12:.12;bus.add(wiper);
+  }
+  // Rear glass and tail-light clusters.
+  const rearGlass=new THREE.Mesh(new THREE.BoxGeometry(1.95,.95,.05),windowMat);
+  rearGlass.position.set(0,2.1,-3.56);bus.add(rearGlass);
+  const rearBumper=new THREE.Mesh(new THREE.BoxGeometry(2.4,.22,.18),mat(0x202728,.48));
+  rearBumper.position.set(0,.34,-3.58);bus.add(rearBumper);
+  const tailMat=new THREE.MeshStandardMaterial({color:0xc52e27,emissive:0x3c0805});
+  for(const x of [-.92,.92]){
+    const tail=new THREE.Mesh(new THREE.BoxGeometry(.22,.62,.1),tailMat);tail.position.set(x,.9,-3.6);bus.add(tail);
+  }
+  // Mirrors, roof-mounted air-conditioning pod and roof details.
+  const mirrorMat=mat(0x252d2e,.28);
   for(const x of [-1.3,1.3]){
-    const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.7),mirrorMat);arm.position.set(x,2.15,2.9);bus.add(arm);
-    const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.42,.28),mirrorMat);mirror.position.set(x*1.06,2.15,3.18);bus.add(mirror);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.72),mirrorMat);arm.position.set(x,2.18,2.95);bus.add(arm);
+    const mirror=new THREE.Mesh(new THREE.BoxGeometry(.2,.42,.3),mirrorMat);mirror.position.set(x*1.06,2.18,3.23);bus.add(mirror);
   }
-  const headMat=new THREE.MeshStandardMaterial({color:0xffefbd,emissive:0x5c4a18});
-  for(const x of [-.82,.82]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(.34,.2,.08),headMat);lamp.position.set(x,.72,3.58);bus.add(lamp);}
-  const wheelMat=mat(0x15191b,.98), hubMat=mat(0x9da5a2,.38);
+  const acBase=new THREE.Mesh(new THREE.BoxGeometry(1.45,.16,1.55),mat(0x9b9f98,.48));
+  acBase.position.set(0,2.66,-.65);bus.add(acBase);
+  const acTop=new THREE.Mesh(new THREE.BoxGeometry(1.25,.2,1.32),mat(0xd2d4cd,.42));
+  acTop.position.set(0,2.82,-.65);bus.add(acTop);
+  for(let i=0;i<5;i++){
+    const vent=new THREE.Mesh(new THREE.BoxGeometry(.78,.025,.045),mat(0x59645e,.55));
+    vent.position.set(0,2.93,-1.12+i*.22);bus.add(vent);
+  }
+  for(let z=-2.9;z<=2.9;z+=.58){
+    const rib=new THREE.Mesh(new THREE.BoxGeometry(2.22,.035,.045),mat(0xd1d0c6,.5));
+    rib.position.set(0,2.635,z);bus.add(rib);
+  }
+  // Rubber tyres, metallic hubs and visible wheel-arch trim.
+  const wheelMat=mat(0x15191b,.98), hubMat=mat(0xaeb6b2,.32);
   for(const x of [-1.18,1.18]) for(const z of [-2.25,2.25]){
-    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,24),wheelMat);
-    wheel.rotation.z=Math.PI/2; wheel.position.set(x,.52,z); wheel.castShadow=true; bus.add(wheel);
-    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.27,20),hubMat);
+    const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.27,32),wheelMat);
+    wheel.rotation.z=Math.PI/2;wheel.position.set(x,.52,z);wheel.castShadow=true;bus.add(wheel);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.29,24),hubMat);
     hub.rotation.z=Math.PI/2;hub.position.set(x*1.01,.52,z);bus.add(hub);
+    for(let bolt=0;bolt<8;bolt++){
+      const a=bolt*Math.PI/4;
+      const stud=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),mat(0x333b3b,.35));
+      stud.position.set(x*1.14,.52+Math.sin(a)*.16,z+Math.cos(a)*.16);bus.add(stud);
+    }
+    for(const side of [-1,1]){
+      const arch=new THREE.Mesh(new THREE.TorusGeometry(.58,.055,8,24,Math.PI),mat(0x26302e,.55));
+      arch.rotation.y=Math.PI/2;arch.position.set(side*1.205,.52,z);bus.add(arch);
+    }
   }
   scene.add(bus);
 
