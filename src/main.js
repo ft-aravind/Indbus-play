@@ -77,9 +77,15 @@ function startGame() {
     hill.scale.set(18+(i%4)*4, 10+(i%3)*3, 30+(i%5)*5);
     hill.position.set(side*(43+(i%3)*8), -2, z);
     hill.receiveShadow = true; scene.add(hill);
+    addObstacle(hill.position.x,z,Math.max(hill.scale.x,hill.scale.z)*.78);
   }
 
   const trunkMat=mat(0x725038), leafMat=mat(0x17613b), crownMat=mat(0x24764a);
+
+  // Lightweight world-space collision proxies for scenery. The bus remains kinematic
+  // for stable mobile movement, while these checks prevent it crossing solid objects.
+  const sceneryObstacles=[];
+  const addObstacle=(x,z,radius)=>sceneryObstacles.push({x,z,radius});
 
   // Reusable procedural surface textures keep the road and soil from looking flat.
   function speckleTexture(base, fleck, count=1800) {
@@ -203,6 +209,7 @@ function startGame() {
     treeTrunk.position.set(x,1.15,z);scene.add(treeTrunk);
     const treeTop=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),crownMat);
     treeTop.position.set(x,2.9,z);treeTop.castShadow=true;scene.add(treeTop);
+    addObstacle(x,z,1.25);
   }
 
   // Large outer map: a connected grid of town avenues and district roads.
@@ -344,6 +351,7 @@ function startGame() {
       leaf.rotation.z=-Math.cos(a)*.9; leaf.rotation.x=Math.sin(a)*.9; crown.add(leaf);
     }
     const centre=new THREE.Mesh(new THREE.SphereGeometry(.55*scale,8,6),crownMat); crown.add(centre); scene.add(crown);
+    addObstacle(x,z,.72*scale);
   }
   function house(x,z,color,shop=false){
     const g=new THREE.Group();
@@ -369,6 +377,7 @@ function startGame() {
       sign.position.set(0,3.65,2.82); g.add(sign);
     }
     g.position.set(x,0,z); scene.add(g);
+    addObstacle(x,z,4.05);
   }
   function streetLight(x,z){
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,6,8),mat(0x59615d));
@@ -412,6 +421,7 @@ function startGame() {
     const side=i%2===0?-1:1, z=-200+(i*37)%400;
     const shrub=new THREE.Mesh(new THREE.SphereGeometry(.8+(i%4)*.18,8,6),shrubMat[i%3]);
     shrub.scale.y=.65; shrub.position.set(side*(10.5+(i%5)*1.3),.55,z); shrub.castShadow=true;scene.add(shrub);
+    addObstacle(shrub.position.x,z,.8+(i%4)*.18);
   }
 
   // Rapier rigid-body chassis with a visual Indian intercity bus body.
@@ -686,8 +696,25 @@ function startGame() {
       steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
       heading -= steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
       const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
-      busX=THREE.MathUtils.clamp(busX+forwardX*speed*dt,-430,430);
-      busZ=THREE.MathUtils.clamp(busZ+forwardZ*speed*dt,-430,430);
+      const nextX=THREE.MathUtils.clamp(busX+forwardX*speed*dt,-430,430);
+      const nextZ=THREE.MathUtils.clamp(busZ+forwardZ*speed*dt,-430,430);
+      // Test the bus footprint against nearby scenery using a rotated rectangle vs circle.
+      const halfLength=3.75, halfWidth=1.42;
+      let blocked=false;
+      for(const obstacle of sceneryObstacles){
+        const dx=nextX-obstacle.x,dz=nextZ-obstacle.z;
+        if(Math.abs(dx)>halfLength+obstacle.radius+2 || Math.abs(dz)>halfLength+obstacle.radius+2) continue;
+        const localForward=dx*forwardX+dz*forwardZ;
+        const localSide=dx*Math.cos(heading)+dz*Math.sin(heading);
+        const nearForward=THREE.MathUtils.clamp(localForward,-halfLength,halfLength);
+        const nearSide=THREE.MathUtils.clamp(localSide,-halfWidth,halfWidth);
+        const hitForward=localForward-nearForward,hitSide=localSide-nearSide;
+        if(hitForward*hitForward+hitSide*hitSide<obstacle.radius*obstacle.radius){
+          blocked=true;break;
+        }
+      }
+      if(!blocked){busX=nextX;busZ=nextZ;}
+      else speed=0;
       chassis.setNextKinematicTranslation({x:busX,y:.92,z:busZ});
       world.timestep=dt;world.step();
       const p=chassis.translation();
