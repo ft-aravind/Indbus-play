@@ -21,8 +21,10 @@
         <div id="status">IGNITION READY</div>
         <div class="controls">
           <div class="steering">
-            <button data-control="left" aria-label="Steer left">◀</button>
-            <button data-control="right" aria-label="Steer right">▶</button>
+            <div id="steering-wheel" role="slider" aria-label="Drag to steer" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <div class="wheel-ring"><span class="wheel-spoke spoke-top"></span><span class="wheel-spoke spoke-left"></span><span class="wheel-spoke spoke-right"></span><span class="wheel-hub">IP</span></div>
+            </div>
+            <span class="wheel-label">STEERING</span>
           </div>
           <div class="pedals">
             <button data-control="brake" class="brake">BRAKE</button>
