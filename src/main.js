@@ -322,9 +322,11 @@ function startGame() {
   const liveryTexture=makeRaptorLivery();
   for(const side of [-1,1]){
     const decalMat=new THREE.MeshBasicMaterial({map:liveryTexture,side:THREE.DoubleSide});
-    const decal=new THREE.Mesh(new THREE.PlaneGeometry(6.62,1.38),decalMat);
-    decal.position.set(side*1.192,1.48,0);
+    // Place the vinyl on the outer skin, clear of the window panes and trim.
+    const decal=new THREE.Mesh(new THREE.PlaneGeometry(6.62,.98),decalMat);
+    decal.position.set(side*1.285,1.12,0);
     decal.rotation.y=side*Math.PI/2;
+    decal.renderOrder=5;
     bus.add(decal);
   }
   // Front and rear receive matching narrow flame accents.
