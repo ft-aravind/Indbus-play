@@ -88,6 +88,8 @@ function startGame() {
   world.createCollider(RAPIER.ColliderDesc.cuboid(300,.1,300),floorBody);
   const chassis = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,.92,0).setLinearDamping(1.8).setAngularDamping(5).lockRotations());
   chassis.setEnabledTranslations(true,true,true);
+  // Keep the chassis at a fixed ride height; the game controls horizontal motion directly.
+  chassis.setGravityScale(0,true);
   world.createCollider(RAPIER.ColliderDesc.cuboid(1.18,.85,3.5).setMass(12500).setFriction(1.1),chassis);
 
   const bus = new THREE.Group();
@@ -166,11 +168,12 @@ function startGame() {
       steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
       heading -= steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
       const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
-      chassis.setLinvel({x:forwardX*speed,y:velocity.y,z:forwardZ*speed},true);
+      chassis.setLinvel({x:forwardX*speed,y:0,z:forwardZ*speed},true);
       world.timestep=dt;world.step();
       const p=chassis.translation();
-      chassis.setTranslation({x:THREE.MathUtils.clamp(p.x,-6.7,6.7),y:Math.max(.92,p.y),z:p.z},true);
-      bus.position.set(p.x,p.y-.98,p.z);
+      const stableX=THREE.MathUtils.clamp(p.x,-6.7,6.7);
+      chassis.setTranslation({x:stableX,y:.92,z:p.z},true);
+      bus.position.set(stableX,-.06,p.z);
       bus.rotation.y=Math.PI-heading;
       forward.set(forwardX,0,forwardZ);
       if(cockpit){
