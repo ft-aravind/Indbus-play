@@ -68,6 +68,10 @@ function startGame() {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900,900), mat(0x557b4d));
   ground.rotation.x = -Math.PI/2; ground.position.y = -0.16; ground.receiveShadow = true; scene.add(ground);
 
+  // Lightweight world-space collision proxies must exist before map scenery is created.
+  const sceneryObstacles=[];
+  const addObstacle=(x,z,radius)=>sceneryObstacles.push({x,z,radius});
+
   // Layered green hill silhouettes give the route a Kerala countryside horizon.
   const hillMatA = mat(0x426b4b), hillMatB = mat(0x527b55);
   for (let i=0;i<18;i++) {
@@ -81,11 +85,6 @@ function startGame() {
   }
 
   const trunkMat=mat(0x725038), leafMat=mat(0x17613b), crownMat=mat(0x24764a);
-
-  // Lightweight world-space collision proxies for scenery. The bus remains kinematic
-  // for stable mobile movement, while these checks prevent it crossing solid objects.
-  const sceneryObstacles=[];
-  const addObstacle=(x,z,radius)=>sceneryObstacles.push({x,z,radius});
 
   // Reusable procedural surface textures keep the road and soil from looking flat.
   function speckleTexture(base, fleck, count=1800) {
