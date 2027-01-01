@@ -22,9 +22,9 @@ try {
 function startGame() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9bc7d0);
-  scene.fog = new THREE.Fog(0x9bc7d0, 75, 260);
+  scene.fog = new THREE.Fog(0x9bc7d0, 120, 520);
 
-  const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
+  const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 1000);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   renderer.setSize(innerWidth, innerHeight);
@@ -47,7 +47,7 @@ function startGame() {
   scene.add(sun);
 
   const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({ color, roughness });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600,600), mat(0x557b4d));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900,900), mat(0x557b4d));
   ground.rotation.x = -Math.PI/2; ground.position.y = -0.16; ground.receiveShadow = true; scene.add(ground);
 
   // Layered green hill silhouettes give the route a Kerala countryside horizon.
@@ -60,6 +60,8 @@ function startGame() {
     hill.position.set(side*(43+(i%3)*8), -2, z);
     hill.receiveShadow = true; scene.add(hill);
   }
+
+  const trunkMat=mat(0x725038), leafMat=mat(0x17613b), crownMat=mat(0x24764a);
 
   // Reusable procedural surface textures keep the road and soil from looking flat.
   function speckleTexture(base, fleck, count=1800) {
@@ -81,17 +83,17 @@ function startGame() {
   const soil = new THREE.MeshStandardMaterial({color:0x8b8b67,map:speckleTexture('#647a4e','#c1a875',1300),roughness:1});
 
   // A broad two-lane road, dashed centre line and roadside shoulders.
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(15,420), asphalt);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(15,800), asphalt);
   road.rotation.x = -Math.PI/2; road.position.y = -0.075; road.receiveShadow = true; scene.add(road);
   for (const x of [-8.05,8.05]) {
-    const shoulder = new THREE.Mesh(new THREE.BoxGeometry(1.1,.1,420), soil);
+    const shoulder = new THREE.Mesh(new THREE.BoxGeometry(1.1,.1,800), soil);
     shoulder.position.set(x,-.105,0); shoulder.receiveShadow=true; scene.add(shoulder);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(.22,.12,420), mat(0xd4d0bd));
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(.22,.12,800), mat(0xd4d0bd));
     edge.position.set(x,-.015,0); edge.castShadow=true; scene.add(edge);
-    const line = new THREE.Mesh(new THREE.BoxGeometry(.12,.025,420), mat(0xf0ead1));
+    const line = new THREE.Mesh(new THREE.BoxGeometry(.12,.025,800), mat(0xf0ead1));
     line.position.set(x+(x<0?.62:-.62),-.005,0); scene.add(line);
   }
-  for(let z=-205;z<215;z+=12){
+  for(let z=-395;z<405;z+=12){
     const dash = new THREE.Mesh(new THREE.BoxGeometry(.16,.04,5.5), mat(0xf0dfaa));
     dash.position.set(0,.012,z); scene.add(dash);
   }
@@ -131,13 +133,13 @@ function startGame() {
   // These roads create a larger connected district on both sides of the central highway.
   const collectorXs=[-30,30];
   for(const x of collectorXs){
-    const collector=new THREE.Mesh(new THREE.PlaneGeometry(10,420),asphalt);
+    const collector=new THREE.Mesh(new THREE.PlaneGeometry(10,800),asphalt);
     collector.rotation.x=-Math.PI/2;collector.position.set(x,-.068,0);collector.receiveShadow=true;scene.add(collector);
     for(const side of [-1,1]){
-      const edge=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,420),mat(0xe8e1ca));
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,800),mat(0xe8e1ca));
       edge.position.set(x+side*4.35,.006,0);scene.add(edge);
     }
-    for(let z=-198;z<210;z+=18){
+    for(let z=-390;z<400;z+=18){
       const dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,7),mat(0xe8dfc6));
       dash.position.set(x,.008,z);scene.add(dash);
     }
@@ -185,14 +187,61 @@ function startGame() {
     treeTop.position.set(x,2.9,z);treeTop.castShadow=true;scene.add(treeTop);
   }
 
+  // Large outer map: a connected grid of town avenues and district roads.
+  const outerRoadXs=[-250,-180,-110,110,180,250];
+  const outerRoadZs=[-330,-250,-170,170,250,330];
+  for(const x of outerRoadXs){
+    const avenue=new THREE.Mesh(new THREE.PlaneGeometry(10,720),asphalt);
+    avenue.rotation.x=-Math.PI/2;avenue.position.set(x,-.069,0);avenue.receiveShadow=true;scene.add(avenue);
+    for(const side of [-1,1]){
+      const line=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,720),mat(0xe6dfca));
+      line.position.set(x+side*4.3,.006,0);scene.add(line);
+    }
+  }
+  for(const z of outerRoadZs){
+    const avenue=new THREE.Mesh(new THREE.PlaneGeometry(520,10),asphalt);
+    avenue.rotation.x=-Math.PI/2;avenue.position.set(0,-.069,z);avenue.receiveShadow=true;scene.add(avenue);
+    for(const side of [-1,1]){
+      const line=new THREE.Mesh(new THREE.BoxGeometry(520,.025,.13),mat(0xe6dfca));
+      line.position.set(0,.006,z+side*4.3);scene.add(line);
+    }
+    for(let x=-250;x<=250;x+=28){
+      const dash=new THREE.Mesh(new THREE.BoxGeometry(8,.025,.13),mat(0xe9dfbd));
+      dash.position.set(x,.008,z);scene.add(dash);
+    }
+  }
+  // District blocks: houses, local shops and coconut groves between the new avenues.
+  const outerPalette=[0xd9c09a,0xc7d6c2,0xd7b7a0,0xc4c9b8,0xe0d0ad];
+  let outerIndex=0;
+  for(let x=-285;x<=285;x+=70){
+    if(Math.abs(x)<75) continue;
+    for(let z=-300;z<=300;z+=76){
+      if(Math.abs(z)<120) continue;
+      const offset=(outerIndex%3)*9;
+      house(x+offset,z+12,outerPalette[outerIndex%outerPalette.length],outerIndex%4===0);
+      house(x-offset,z-18,outerPalette[(outerIndex+2)%outerPalette.length],outerIndex%5===0);
+      palm(x+18,z+34,.72+(outerIndex%3)*.08);
+      palm(x-18,z-35,.78);
+      if(outerIndex%3===0) streetLight(x+27,z+4);
+      if(outerIndex%4===0) powerPole(x-27,z-4);
+      outerIndex++;
+    }
+  }
+  // A broad river-green belt and scattered trees make the outskirts feel less urban.
+  const greenBeltMat=mat(0x47734a);
+  for(const side of [-1,1]){
+    const belt=new THREE.Mesh(new THREE.PlaneGeometry(42,680),greenBeltMat);
+    belt.rotation.x=-Math.PI/2;belt.position.set(side*300,-.145,0);belt.receiveShadow=true;scene.add(belt);
+    for(let z=-320;z<=320;z+=22) palm(side*(300+(z%2?8:-8)),z,.85);
+  }
+
   // Small drainage channels and concrete culvert markers along the road.
   for(const x of [-9.1,9.1]){
-    const drain=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,420),mat(0x777d70));
+    const drain=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,800),mat(0x777d70));
     drain.position.set(x,-.18,0); scene.add(drain);
   }
 
   // Tropical roadside scenery built from lightweight primitives.
-  const trunkMat=mat(0x725038), leafMat=mat(0x17613b), crownMat=mat(0x24764a);
   function palm(x,z,scale=1){
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16*scale,.25*scale,5.2*scale,7),trunkMat);
     trunk.position.set(x,2.5*scale,z); trunk.rotation.z=.08; trunk.castShadow=true; scene.add(trunk);
@@ -551,7 +600,7 @@ function startGame() {
       chassis.setLinvel({x:forwardX*speed,y:0,z:forwardZ*speed},true);
       world.timestep=dt;world.step();
       const p=chassis.translation();
-      const stableX=THREE.MathUtils.clamp(p.x,-40,40);
+      const stableX=THREE.MathUtils.clamp(p.x,-280,280);
       chassis.setTranslation({x:stableX,y:.92,z:p.z},true);
       bus.position.set(stableX,-.06,p.z);
       bus.rotation.y=Math.PI-heading;
