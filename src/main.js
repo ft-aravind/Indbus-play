@@ -170,7 +170,7 @@ function startGame() {
       const p=chassis.translation();
       chassis.setTranslation({x:THREE.MathUtils.clamp(p.x,-6.7,6.7),y:Math.max(.92,p.y),z:p.z},true);
       bus.position.set(p.x,p.y-.98,p.z);
-      bus.rotation.y=heading+Math.PI;
+      bus.rotation.y=Math.PI-heading;
       forward.set(forwardX,0,forwardZ);
       if(cockpit){
         camera.position.set(p.x-forwardX*1.25,p.y+2.55,p.z-forwardZ*1.25);
