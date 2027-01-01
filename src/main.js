@@ -163,7 +163,7 @@ function startGame() {
       if(Math.abs(speed)<.08)speed=0;
       const steerInput=(keys.left?1:0)-(keys.right?1:0);
       steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
-      heading += steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
+      heading -= steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
       const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
       chassis.setLinvel({x:forwardX*speed,y:velocity.y,z:forwardZ*speed},true);
       world.timestep=dt;world.step();
