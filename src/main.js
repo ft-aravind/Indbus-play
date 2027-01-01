@@ -387,6 +387,16 @@ function startGame() {
     }
   }
 
+  // Physical edge barriers keep the bus on each cross street while leaving both ends open to the main road.
+  for(const z of junctions){
+    for(const side of [-1,1]){
+      const edgeBody=world.createRigidBody(
+        RAPIER.RigidBodyDesc.fixed().setTranslation(0,.5,z+side*5.8)
+      );
+      world.createCollider(RAPIER.ColliderDesc.cuboid(43,.8,.25),edgeBody);
+    }
+  }
+
   const keys={left:false,right:false,accelerate:false,brake:false,reverse:false};
   let paused=false, cockpit=false, steer=0, speed=0, heading=0;
   const setControl=(name,value)=>{keys[name]=value;};
