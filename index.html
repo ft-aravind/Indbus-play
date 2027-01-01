@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#07130f" />
     <meta name="description" content="INDBUS PLAY, a 3D Indian bus driving simulator." />
     <title>INDBUS PLAY | Indian Bus Simulator</title>
@@ -12,9 +12,9 @@
       <div id="loading">Preparing your route…</div>
       <div id="hud" class="hidden">
         <header class="topbar">
-          <div><strong>INDBUS PLAY</strong><small>KERALA • FREE DRIVE</small></div>
+          <div class="brand"><strong>INDBUS PLAY</strong><small>KERALA • FREE DRIVE</small></div>
           <div class="speed"><span id="speed">0</span><small>KM/H</small></div>
-          <button id="fullscreen" aria-label="Enter fullscreen landscape">FULL</button>
+          <button id="fullscreen" aria-label="Enter fullscreen">FULL</button>
           <button id="camera" aria-label="Change camera">CAM</button>
           <button id="pause" aria-label="Pause game">Ⅱ</button>
         </header>
@@ -26,12 +26,11 @@
           </div>
           <div class="pedals">
             <button data-control="brake" class="brake">BRAKE</button>
-            <button data-control="reverse" class="brake">REVERSE</button>
+            <button data-control="reverse" class="reverse">REVERSE</button>
             <button data-control="accelerate" class="accelerate">ACCELERATE</button>
           </div>
         </div>
       </div>
-      <div id="rotate-hint" class="rotate-hint"><section><strong>ROTATE DEVICE</strong><p>Turn your phone sideways for the best driving view.</p></section></div>
       <div id="pause-screen" class="overlay hidden">
         <section><p class="eyebrow">INDBUS PLAY</p><h1>PAUSED</h1><p>Your route is waiting.</p><button id="resume">RESUME DRIVE</button></section>
       </div>
