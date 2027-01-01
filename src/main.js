@@ -296,6 +296,43 @@ function startGame() {
       arch.rotation.y=Math.PI/2;arch.position.set(side*1.205,.52,z);bus.add(arch);
     }
   }
+  // Custom Bombay / Dark Raptor inspired side livery, drawn as a crisp texture.
+  function makeRaptorLivery(){
+    const canvas=document.createElement('canvas');canvas.width=1536;canvas.height=320;
+    const c=canvas.getContext('2d');
+    c.fillStyle='#080a0d';c.fillRect(0,0,1536,320);
+    const glow=c.createLinearGradient(0,0,0,320);
+    glow.addColorStop(0,'#ffb52b');glow.addColorStop(.08,'#ff4a08');glow.addColorStop(.5,'#090a0d');glow.addColorStop(.92,'#ff4a08');glow.addColorStop(1,'#ffd04a');
+    c.fillStyle=glow;c.fillRect(0,0,1536,10);c.fillRect(0,310,1536,10);
+    c.save();c.shadowColor='#ff4b08';c.shadowBlur=34;
+    const flame=(pts,color)=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();c.fillStyle=color;c.fill();};
+    flame([[0,245],[145,185],[245,95],[370,155],[510,70],[650,150],[800,75],[950,150],[1120,55],[1280,150],[1536,85],[1536,265],[1320,230],[1170,285],[980,225],[800,295],[620,230],[430,292],[240,225],[0,300]],'#b9150b');
+    flame([[0,258],[170,205],[270,125],[390,180],[525,105],[680,182],[815,112],[960,185],[1125,92],[1290,175],[1536,125],[1536,205],[1300,195],[1130,250],[950,195],[780,255],[600,205],[410,265],[225,205],[0,285]],'#ff4a08');
+    flame([[90,280],[250,205],[345,155],[430,195],[560,125],[680,200],[840,135],[970,200],[1120,120],[1270,195],[1450,150],[1320,225],[1150,270],[980,220],[800,285],[620,230],[440,290],[260,235]],'#ff9b1c');
+    c.restore();
+    c.textAlign='center';c.textBaseline='middle';
+    c.font='900 italic 126px Arial Black, Impact, sans-serif';
+    c.lineWidth=12;c.strokeStyle='#17212b';c.strokeText('BOMBAY',770,165);
+    c.fillStyle='#f3f4f0';c.shadowColor='#ff7a16';c.shadowBlur=18;c.fillText('BOMBAY',770,165);c.shadowBlur=0;
+    c.font='900 italic 34px Arial, sans-serif';c.fillStyle='#ff4b24';c.fillText('THE 3RD DEGREE',770,242);
+    c.textAlign='left';c.font='900 34px Arial, sans-serif';c.fillStyle='#f1f3f0';c.fillText('DARK',72,58);
+    c.fillStyle='#ff5427';c.fillText('RAPTOR',180,58);
+    const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);return tex;
+  }
+  const liveryTexture=makeRaptorLivery();
+  for(const side of [-1,1]){
+    const decalMat=new THREE.MeshBasicMaterial({map:liveryTexture,side:THREE.DoubleSide});
+    const decal=new THREE.Mesh(new THREE.PlaneGeometry(6.62,1.38),decalMat);
+    decal.position.set(side*1.192,1.48,0);
+    decal.rotation.y=side*Math.PI/2;
+    bus.add(decal);
+  }
+  // Front and rear receive matching narrow flame accents.
+  const accentMat=new THREE.MeshStandardMaterial({color:0xd92b12,emissive:0x571000,roughness:.45});
+  for(const z of [-3.59,3.59]){
+    const accent=new THREE.Mesh(new THREE.BoxGeometry(1.8,.12,.035),accentMat);
+    accent.position.set(0,1.32,z);bus.add(accent);
+  }
   scene.add(bus);
 
   // Roadside boundary colliders keep the bus on the drivable road.
