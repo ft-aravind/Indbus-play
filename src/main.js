@@ -46,7 +46,25 @@ function startGame() {
   sun.shadow.bias = -0.00025;
   scene.add(sun);
 
-  const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({ color, roughness });
+  // Fine surface grain is shared across solid scenery materials for a less plastic finish.
+  function makeSurfaceGrain(){
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+    const ctx=canvas.getContext('2d');
+    const pixels=ctx.createImageData(256,256);
+    let seed=941;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    for(let i=0;i<pixels.data.length;i+=4){
+      const value=105+Math.floor(rand()*115);
+      pixels.data[i]=value;pixels.data[i+1]=value;pixels.data[i+2]=value;pixels.data[i+3]=255;
+    }
+    ctx.putImageData(pixels,0,0);
+    const texture=new THREE.CanvasTexture(canvas);
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+    texture.repeat.set(2,2);
+    texture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);
+    return texture;
+  }
+  const surfaceGrain=makeSurfaceGrain();
+  const mat = (color, roughness=0.9) => new THREE.MeshStandardMaterial({ color, roughness, bumpMap:surfaceGrain, bumpScale:0.035 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(900,900), mat(0x557b4d));
   ground.rotation.x = -Math.PI/2; ground.position.y = -0.16; ground.receiveShadow = true; scene.add(ground);
 
@@ -79,8 +97,8 @@ function startGame() {
     tex.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
     return tex;
   }
-  const asphalt = new THREE.MeshStandardMaterial({color:0x777b7b,map:speckleTexture('#343a3b','#a3a5a0',2600),roughness:1});
-  const soil = new THREE.MeshStandardMaterial({color:0x8b8b67,map:speckleTexture('#647a4e','#c1a875',1300),roughness:1});
+  const asphalt = new THREE.MeshStandardMaterial({color:0x777b7b,map:speckleTexture('#343a3b','#a3a5a0',2600),roughness:1,bumpMap:surfaceGrain,bumpScale:.045});
+  const soil = new THREE.MeshStandardMaterial({color:0x8b8b67,map:speckleTexture('#647a4e','#c1a875',1300),roughness:1,bumpMap:surfaceGrain,bumpScale:.06});
 
   // A broad two-lane road, dashed centre line and roadside shoulders.
   const road = new THREE.Mesh(new THREE.PlaneGeometry(15,800), asphalt);
@@ -406,15 +424,15 @@ function startGame() {
   let busX=0, busZ=0;
 
   const bus = new THREE.Group();
-  const shellMat = new THREE.MeshStandardMaterial({color:0xe9e7dc,roughness:.34,metalness:.12});
+  const shellMat = new THREE.MeshStandardMaterial({color:0xe9e7dc,roughness:.78,metalness:.04,bumpMap:surfaceGrain,bumpScale:.018});
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.35,2.35,7),shellMat);
   body.position.y=1.45; body.castShadow=true; body.receiveShadow=true; bus.add(body);
   // Deep green lower skirt, bumpers and layered exterior trim.
-  const lower = new THREE.Mesh(new THREE.BoxGeometry(2.39,.48,7.04),mat(0x126342,.38));
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(2.39,.48,7.04),mat(0x126342,.76));
   lower.position.y=.45; lower.castShadow=true; bus.add(lower);
-  const beltline=new THREE.Mesh(new THREE.BoxGeometry(2.39,.13,7.06),mat(0xd5b94f,.34));
+  const beltline=new THREE.Mesh(new THREE.BoxGeometry(2.39,.13,7.06),mat(0xd5b94f,.68));
   beltline.position.set(0,1.08,0);bus.add(beltline);
-  const sill=new THREE.Mesh(new THREE.BoxGeometry(2.37,.09,6.85),mat(0xc5c4b8,.42));
+  const sill=new THREE.Mesh(new THREE.BoxGeometry(2.37,.09,6.85),mat(0xc5c4b8,.72));
   sill.position.set(0,.82,0);bus.add(sill);
   const windowMat=new THREE.MeshPhysicalMaterial({color:0x18313b,metalness:.16,roughness:.12,clearcoat:1,clearcoatRoughness:.08});
   const glassTrim=mat(0xd5d6ce,.32);
