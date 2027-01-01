@@ -400,11 +400,10 @@ function startGame() {
   const world = new RAPIER.World({x:0,y:-9.81,z:0});
   const floorBody = world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(0,-.03,0));
   world.createCollider(RAPIER.ColliderDesc.cuboid(300,.1,300),floorBody);
-  const chassis = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setTranslation(0,.92,0).setLinearDamping(1.8).setAngularDamping(5).lockRotations());
-  chassis.setEnabledTranslations(true,true,true);
-  // Keep the chassis at a fixed ride height; the game controls horizontal motion directly.
-  chassis.setGravityScale(0,true);
-  world.createCollider(RAPIER.ColliderDesc.cuboid(1.18,.85,3.5).setMass(12500).setFriction(1.1),chassis);
+  // Kinematic chassis: deterministic position updates avoid solver jitter on mobile.
+  const chassis = world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0,.92,0));
+  world.createCollider(RAPIER.ColliderDesc.cuboid(1.18,.85,3.5),chassis);
+  let busX=0, busZ=0;
 
   const bus = new THREE.Group();
   const shellMat = new THREE.MeshStandardMaterial({color:0xe9e7dc,roughness:.34,metalness:.12});
@@ -567,10 +566,10 @@ function startGame() {
     }
   }
 
-  // Cross-street barriers are split at both collector roads so every district remains connected.
+  // Cross-street barriers leave clear openings at the main road and both collector roads.
   for(const z of junctions){
     for(const side of [-1,1]){
-      for(const [cx,half] of [[-39,4],[-5,20],[39,4]]){
+      for(const [cx,half] of [[-39,4],[-15,10],[15,10],[39,4]]){
         const edgeBody=world.createRigidBody(
           RAPIER.RigidBodyDesc.fixed().setTranslation(cx,.5,z+side*5.8)
         );
@@ -659,7 +658,6 @@ function startGame() {
       const throttle=keys.accelerate?1:0;
       const braking=keys.brake?1:0;
       const reversing=keys.reverse?1:0;
-      const velocity=chassis.linvel();
       if(braking) speed += (speed>0?-13: speed<0?13:0)*dt;
       else if(throttle) speed += (speed<0?18:7)*dt;
       else if(reversing) speed -= (speed>0?18:4.5)*dt;
@@ -670,21 +668,21 @@ function startGame() {
       steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
       heading -= steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
       const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
-      chassis.setLinvel({x:forwardX*speed,y:0,z:forwardZ*speed},true);
+      busX=THREE.MathUtils.clamp(busX+forwardX*speed*dt,-430,430);
+      busZ=THREE.MathUtils.clamp(busZ+forwardZ*speed*dt,-430,430);
+      chassis.setNextKinematicTranslation({x:busX,y:.92,z:busZ});
       world.timestep=dt;world.step();
       const p=chassis.translation();
-      const stableX=THREE.MathUtils.clamp(p.x,-280,280);
-      chassis.setTranslation({x:stableX,y:.92,z:p.z},true);
-      bus.position.set(stableX,-.06,p.z);
+      bus.position.set(busX,-.06,busZ);
       bus.rotation.y=Math.PI-heading;
       forward.set(forwardX,0,forwardZ);
       if(cockpit){
-        camera.position.set(p.x-forwardX*1.25,p.y+2.55,p.z-forwardZ*1.25);
-        camera.lookAt(p.x+forwardX*18,p.y+1.9,p.z+forwardZ*18);
+        camera.position.set(busX-forwardX*1.25,2.55,busZ-forwardZ*1.25);
+        camera.lookAt(busX+forwardX*18,1.9,busZ+forwardZ*18);
       }else{
-        const desired=new THREE.Vector3(p.x-forwardX*12,p.y+6.8,p.z-forwardZ*12);
+        const desired=new THREE.Vector3(busX-forwardX*12,7.72,busZ-forwardZ*12);
         camera.position.lerp(desired,.12);
-        camera.lookAt(p.x+forwardX*7,p.y+1.1,p.z+forwardZ*7);
+        camera.lookAt(busX+forwardX*7,1.1,busZ+forwardZ*7);
       }
       speedReadout.textContent=String(Math.round(Math.abs(speed)*3.6));
     }
