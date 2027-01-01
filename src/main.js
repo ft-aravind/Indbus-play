@@ -116,11 +116,11 @@ function startGame() {
     world.createCollider(RAPIER.ColliderDesc.cuboid(.25,.8,220),rb);
   }
 
-  const keys={left:false,right:false,accelerate:false,brake:false};
-  let paused=false, cockpit=false, steer=0, speed=0;
+  const keys={left:false,right:false,accelerate:false,brake:false,reverse:false};
+  let paused=false, cockpit=false, steer=0, speed=0, heading=0;
   const setControl=(name,value)=>{keys[name]=value;};
   addEventListener('keydown',e=>{
-    const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake'};
+    const map={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'accelerate',w:'accelerate',ArrowDown:'brake',s:'brake',x:'reverse'};
     if(map[e.key]){e.preventDefault();setControl(map[e.key],true);}
     if(e.key.toLowerCase()==='c')toggleCamera();
     if(e.key==='Escape')togglePause();
@@ -153,26 +153,34 @@ function startGame() {
     if(!paused){
       const throttle=keys.accelerate?1:0;
       const braking=keys.brake?1:0;
+      const reversing=keys.reverse?1:0;
       const velocity=chassis.linvel();
-      speed=Math.max(0,Math.min(28,speed+(throttle*9-braking*20-(throttle?0:1.7))*dt));
-      if(braking&&speed<.7)speed=0;
-      steer=(keys.left?1:0)-(keys.right?1:0);
-      const turn=steer*speed*.022;
-      chassis.setLinvel({x:turn*1.8,y:velocity.y,z:-speed},true);
+      if(braking) speed += (speed>0?-13: speed<0?13:0)*dt;
+      else if(throttle) speed += (speed<0?18:7)*dt;
+      else if(reversing) speed -= (speed>0?18:4.5)*dt;
+      else speed *= Math.max(0,1-0.75*dt);
+      speed=THREE.MathUtils.clamp(speed,-5,25);
+      if(Math.abs(speed)<.08)speed=0;
+      const steerInput=(keys.left?1:0)-(keys.right?1:0);
+      steer=THREE.MathUtils.damp(steer,steerInput,5.5,dt);
+      heading += steer * Math.min(Math.abs(speed)/8,1) * 0.72 * dt * (speed>=0?1:-1);
+      const forwardX=Math.sin(heading), forwardZ=-Math.cos(heading);
+      chassis.setLinvel({x:forwardX*speed,y:velocity.y,z:forwardZ*speed},true);
       world.timestep=dt;world.step();
       const p=chassis.translation();
       chassis.setTranslation({x:THREE.MathUtils.clamp(p.x,-6.7,6.7),y:Math.max(.92,p.y),z:p.z},true);
       bus.position.set(p.x,p.y-.98,p.z);
-      bus.rotation.y=THREE.MathUtils.clamp(-steer*.12,-.12,.12);
-      forward.set(p.x,p.y,p.z);
+      bus.rotation.y=heading+Math.PI;
+      forward.set(forwardX,0,forwardZ);
       if(cockpit){
-        camera.position.set(p.x,p.y+2.55,p.z+1.7);
-        camera.lookAt(p.x,p.y+1.9,p.z-18);
+        camera.position.set(p.x-forwardX*1.25,p.y+2.55,p.z-forwardZ*1.25);
+        camera.lookAt(p.x+forwardX*18,p.y+1.9,p.z+forwardZ*18);
       }else{
-        camera.position.lerp(new THREE.Vector3(p.x,p.y+6.8,p.z+13),.12);
-        camera.lookAt(p.x,p.y+1.1,p.z-7);
+        const desired=new THREE.Vector3(p.x-forwardX*12,p.y+6.8,p.z-forwardZ*12);
+        camera.position.lerp(desired,.12);
+        camera.lookAt(p.x+forwardX*7,p.y+1.1,p.z+forwardZ*7);
       }
-      speedReadout.textContent=String(Math.round(speed*3.6));
+      speedReadout.textContent=String(Math.round(Math.abs(speed)*3.6));
     }
     renderer.render(scene,camera);
   }
