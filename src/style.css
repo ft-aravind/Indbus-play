@@ -16,13 +16,16 @@ canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!
 .speed span{font-size:clamp(15px,3.5vw,20px);display:block;font-variant-numeric:tabular-nums;line-height:1.05}
 .speed small{font-size:7px}
 #status{position:absolute;z-index:2;top:calc(max(8px,env(safe-area-inset-top)) + 54px);left:max(9px,env(safe-area-inset-left));padding:6px 9px;border-radius:9px;background:#07130fb8;color:#d7e5d8;font-size:clamp(8px,1.5vw,10px);letter-spacing:.08em;pointer-events:none}
-.controls{position:absolute;z-index:3;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0;gap:8px;pointer-events:none}
-.steering,.pedals{display:flex;gap:clamp(6px,1.5vw,10px);align-items:end;pointer-events:auto}
-.controls button{height:clamp(48px,13vh,66px);min-width:clamp(48px,12vw,64px);font-size:clamp(14px,3vw,18px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-.pedals button{font-size:clamp(8px,1.7vw,10px);letter-spacing:.03em;padding:0 clamp(7px,1.6vw,12px);min-width:clamp(48px,12vw,66px)}
-.pedals .accelerate{height:clamp(58px,16vh,78px);background:#176b43eF;border-color:#7ee0a2}
-.pedals .brake{background:#762e2edd;border-color:#ff9b89}
-.pedals .reverse{background:#293c48ed;border-color:#9db9cb}
+.controls{position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
+.steering{display:flex;gap:12px;align-items:center;pointer-events:auto;padding:10px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#10251ed9,#07130fb8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pedals{display:flex;gap:9px;align-items:end;pointer-events:auto;padding:10px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#10251ed9,#07130fb8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.controls button{height:clamp(58px,15vh,82px);width:clamp(58px,15vw,82px);min-width:0;border-radius:50%;font-size:clamp(20px,4vw,28px);font-weight:900;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff30}
+.steering button{background:radial-gradient(circle at 35% 25%,#52635c,#17251f 68%);border:2px solid #a9c0b04d}
+.pedals button{width:clamp(58px,13vw,76px);height:clamp(66px,17vh,90px);border-radius:17px;font-size:clamp(9px,1.8vw,12px);letter-spacing:.04em;padding:5px;white-space:normal}
+.pedals .accelerate{height:clamp(76px,20vh,104px);background:linear-gradient(160deg,#26935d,#105233);border-color:#8be9ad}
+.pedals .brake{background:linear-gradient(160deg,#a84b40,#5d211d);border-color:#ffad9e}
+.pedals .reverse{background:linear-gradient(160deg,#496675,#1e303b);border-color:#a8c9d8}
+.controls button:active{filter:brightness(1.3);transform:scale(.96)}
 .overlay{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:#020805b8;backdrop-filter:blur(8px)}
 .overlay section{width:min(86vw,360px);padding:24px;border:1px solid #ffffff2b;border-radius:22px;background:#0b1d16ed;text-align:center}
 .overlay h1{font-size:30px;letter-spacing:.1em;margin:8px 0}
@@ -35,13 +38,18 @@ canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!
  .topbar button,.speed{min-height:34px;border-radius:9px}
  #status{top:calc(max(5px,env(safe-area-inset-top)) + 40px)}
  .controls{bottom:max(5px,env(safe-area-inset-bottom))}
- .controls button{height:min(15vh,54px);min-width:clamp(46px,8vw,58px);border-radius:11px}
- .pedals .accelerate{height:min(18vh,64px)}
+ .controls{gap:8px}
+ .steering,.pedals{padding:7px;gap:7px;border-radius:18px}
+ .controls button{height:min(18vh,68px);width:min(18vh,68px);font-size:22px}
+ .pedals button{width:clamp(58px,9vw,72px);height:min(19vh,72px);border-radius:14px;font-size:9px}
+ .pedals .accelerate{height:min(23vh,84px)}
 }
 @media (orientation:portrait) and (max-width:600px){
  .topbar{gap:5px}
  .topbar .brand{max-width:33vw}
  .controls{bottom:max(12px,env(safe-area-inset-bottom))}
- .steering,.pedals{gap:5px}
- .pedals button{min-width:clamp(45px,14vw,62px);padding:0 5px}
+ .steering,.pedals{gap:6px;padding:7px}
+ .controls button{height:clamp(54px,14vw,68px);width:clamp(54px,14vw,68px)}
+ .pedals button{width:clamp(48px,13vw,62px);height:clamp(64px,17vw,78px);padding:4px;font-size:8px}
+ .pedals .accelerate{height:clamp(76px,20vw,92px)}
 }
