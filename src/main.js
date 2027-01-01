@@ -127,6 +127,80 @@ function startGame() {
     }
   }
 
+  // Expanded town network: parallel collector roads and additional cross-streets.
+  // These roads create a larger connected district on both sides of the central highway.
+  const collectorXs=[-30,30];
+  for(const x of collectorXs){
+    const collector=new THREE.Mesh(new THREE.PlaneGeometry(10,420),asphalt);
+    collector.rotation.x=-Math.PI/2;collector.position.set(x,-.068,0);collector.receiveShadow=true;scene.add(collector);
+    for(const side of [-1,1]){
+      const edge=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,420),mat(0xe8e1ca));
+      edge.position.set(x+side*4.35,.006,0);scene.add(edge);
+    }
+    for(let z=-198;z<210;z+=18){
+      const dash=new THREE.Mesh(new THREE.BoxGeometry(.13,.025,7),mat(0xe8dfc6));
+      dash.position.set(x,.008,z);scene.add(dash);
+    }
+  }
+  // New links join the collectors to the existing main-road cross streets.
+  const extendedCrossStreets=[-190,-100,0,100,190];
+  for(const z of extendedCrossStreets){
+    const cross=new THREE.Mesh(new THREE.PlaneGeometry(70,9),asphalt);
+    cross.rotation.x=-Math.PI/2;cross.position.set(0,-.067,z);cross.receiveShadow=true;scene.add(cross);
+    for(const side of [-1,1]){
+      const verge=new THREE.Mesh(new THREE.BoxGeometry(70,.07,.9),soil);
+      verge.position.set(0,-.115,z+side*4.95);scene.add(verge);
+    }
+    for(let x=-32;x<=32;x+=12){
+      const dash=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.12),mat(0xe9e3cf));
+      dash.position.set(x,.008,z);scene.add(dash);
+    }
+  }
+  // Connected residential lanes branch from the collector roads to widen the driveable district.
+  const residentialLinks=[-150,-70,30,120];
+  for(const z of residentialLinks){
+    for(const side of [-1,1]){
+      const link=new THREE.Mesh(new THREE.PlaneGeometry(24,7),asphalt);
+      link.rotation.x=-Math.PI/2;link.position.set(side*42,-.066,z);link.receiveShadow=true;scene.add(link);
+      const verge=new THREE.Mesh(new THREE.BoxGeometry(24,.07,.8),soil);
+      verge.position.set(side*42,-.115,z+4);scene.add(verge);
+    }
+  }
+  // Collector-road edge barriers are interrupted at every cross street to preserve junction access.
+  const collectorGaps=[[-195,-185],[-155,-145],[-105,-95],[-75,-65],[-5,5],[25,35],[95,105],[115,125],[185,195]];
+  for(const x of [-35.8,-24.2,24.2,35.8]){
+    let start=-210;
+    for(const [a,b] of collectorGaps){
+      if(a>start){
+        const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+a)/2));
+        world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(a-start)/2),rb);
+      }
+      start=b;
+    }
+    if(start<210){
+      const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+210)/2));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(.22,.8,(210-start)/2),rb);
+    }
+  }
+  // Extend the town fabric with clustered homes, shops, palms and utility poles.
+  const townPalette=[0xd7b995,0xc6d2b9,0xd8c8a5,0xb9c9c5,0xe0bca1];
+  for(let z=-185;z<=185;z+=37){
+    house(-46,z,townPalette[(z+185)/37%townPalette.length|0],z%74===0);
+    house(46,z+16,townPalette[(z+185)/37%townPalette.length|0],z%74!==0);
+    palm(-56,z+12,.8);
+    palm(56,z-8,.85);
+    if(z%74===0){streetLight(-37,z+9);streetLight(37,z-9);powerPole(-52,z-15);powerPole(52,z+20);}
+  }
+  // A larger open green and market square gives the central town a recognizable landmark.
+  const marketSquare=new THREE.Mesh(new THREE.PlaneGeometry(24,18),mat(0x879078));
+  marketSquare.rotation.x=-Math.PI/2;marketSquare.position.set(43,-.055,52);marketSquare.receiveShadow=true;scene.add(marketSquare);
+  for(const x of [34,52]) for(const z of [44,60]){
+    const treeTrunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.24,2.4,7),trunkMat);
+    treeTrunk.position.set(x,1.15,z);scene.add(treeTrunk);
+    const treeTop=new THREE.Mesh(new THREE.SphereGeometry(1.5,10,8),crownMat);
+    treeTop.position.set(x,2.9,z);treeTop.castShadow=true;scene.add(treeTop);
+  }
+
   // Small drainage channels and concrete culvert markers along the road.
   for(const x of [-9.1,9.1]){
     const drain=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,420),mat(0x777d70));
