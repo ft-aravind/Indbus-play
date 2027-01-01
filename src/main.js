@@ -95,6 +95,38 @@ function startGame() {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(.16,.04,5.5), mat(0xf0dfaa));
     dash.position.set(0,.012,z); scene.add(dash);
   }
+  // Connected side roads and town junctions turn the straight demo route into a small driveable network.
+  const junctions=[-132,-48,52,148];
+  for(const z of junctions){
+    const sideRoad=new THREE.Mesh(new THREE.PlaneGeometry(86,10),asphalt);
+    sideRoad.rotation.x=-Math.PI/2;sideRoad.position.set(0,-.068,z);sideRoad.receiveShadow=true;scene.add(sideRoad);
+    for(const x of [-41,-31,-21,-11,11,21,31,41]){
+      const edgeDash=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.13),mat(0xe9e3cf));
+      edgeDash.position.set(x,-.005,z);scene.add(edgeDash);
+    }
+    const junctionMark=new THREE.Mesh(new THREE.BoxGeometry(15,.026,.16),mat(0xe9e3cf));
+    junctionMark.position.set(0,.004,z+5.4);scene.add(junctionMark);
+    // Broad paved shoulders make the junction transitions read as connected asphalt.
+    for(const side of [-1,1]){
+      const verge=new THREE.Mesh(new THREE.BoxGeometry(86,.08,1.1),soil);
+      verge.position.set(0,-.11,z+side*5.65);scene.add(verge);
+    }
+  }
+  // Small town square and connecting loop road around the central junction.
+  const townLoop=new THREE.Mesh(new THREE.PlaneGeometry(54,34),asphalt);
+  townLoop.rotation.x=-Math.PI/2;townLoop.position.set(25,-.064,52);townLoop.receiveShadow=true;scene.add(townLoop);
+  for(const x of [1,49]){
+    const curb=new THREE.Mesh(new THREE.BoxGeometry(.35,.16,34),mat(0xbab8aa));
+    curb.position.set(x,-.015,52);scene.add(curb);
+  }
+  // Lane guides on the branch roads.
+  for(const z of junctions){
+    for(let x=-39;x<40;x+=13){
+      const dash=new THREE.Mesh(new THREE.BoxGeometry(5,.025,.12),mat(0xe9dfbd));
+      dash.position.set(x,.006,z);scene.add(dash);
+    }
+  }
+
   // Small drainage channels and concrete culvert markers along the road.
   for(const x of [-9.1,9.1]){
     const drain=new THREE.Mesh(new THREE.BoxGeometry(.55,.18,420),mat(0x777d70));
@@ -337,10 +369,22 @@ function startGame() {
   }
   scene.add(bus);
 
-  // Roadside boundary colliders keep the bus on the drivable road.
+  // Main-road edge barriers are split around junctions so the bus can turn into side streets.
+  const gaps=[[-139,-125],[-55,-41],[45,59],[141,155]];
   for(const x of [-8.6,8.6]){
-    const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,0));
-    world.createCollider(RAPIER.ColliderDesc.cuboid(.25,.8,220),rb);
+    let start=-210;
+    for(const [a,b] of gaps){
+      if(a>start){
+        const length=a-start;
+        const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+a)/2));
+        world.createCollider(RAPIER.ColliderDesc.cuboid(.25,.8,length/2),rb);
+      }
+      start=b;
+    }
+    if(start<210){
+      const rb=world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(x,.5,(start+210)/2));
+      world.createCollider(RAPIER.ColliderDesc.cuboid(.25,.8,(210-start)/2),rb);
+    }
   }
 
   const keys={left:false,right:false,accelerate:false,brake:false,reverse:false};
@@ -421,7 +465,7 @@ function startGame() {
       chassis.setLinvel({x:forwardX*speed,y:0,z:forwardZ*speed},true);
       world.timestep=dt;world.step();
       const p=chassis.translation();
-      const stableX=THREE.MathUtils.clamp(p.x,-6.7,6.7);
+      const stableX=THREE.MathUtils.clamp(p.x,-40,40);
       chassis.setTranslation({x:stableX,y:.92,z:p.z},true);
       bus.position.set(stableX,-.06,p.z);
       bus.rotation.y=Math.PI-heading;
