@@ -334,19 +334,23 @@ function startGame() {
   async function enterDrivingView(){
     try{
       if(!document.fullscreenElement){
-        const target=document.documentElement;
+        const target=app;
         if(target.requestFullscreen) await target.requestFullscreen({navigationUI:'hide'});
+        else if(target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+      }else{
+        await document.exitFullscreen();
       }
-      // Android Chrome supports orientation locking after entering fullscreen on many devices.
-      try{await screen.orientation?.lock?.('landscape');}catch(_){/* Device/browser may require manual rotation. */}
+      try{await screen.orientation?.lock?.('landscape');}catch(_){/* Some mobile browsers only allow manual rotation. */}
       fullscreenButton.textContent=document.fullscreenElement?'EXIT':'FULL';
+      resize();
     }catch(_){
-      status.textContent='USE LANDSCAPE • FULLSCREEN UNAVAILABLE';
+      status.textContent='FULLSCREEN NOT ALLOWED BY THIS BROWSER';
     }
   }
   fullscreenButton.addEventListener('click',enterDrivingView);
   document.addEventListener('fullscreenchange',()=>{
     fullscreenButton.textContent=document.fullscreenElement?'EXIT':'FULL';
+    resize();
     if(!document.fullscreenElement){
       try{screen.orientation?.unlock?.();}catch(_){}
     }
