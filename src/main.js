@@ -428,7 +428,7 @@ function startGame() {
   scene.add(bus);
 
   // Main-road edge barriers are split around junctions so the bus can turn into side streets.
-  const gaps=[[-139,-125],[-55,-41],[45,59],[141,155]];
+  const gaps=[[-195,-185],[-139,-125],[-105,-95],[-55,-41],[-5,5],[45,59],[95,105],[141,155],[185,195]];
   for(const x of [-8.6,8.6]){
     let start=-210;
     for(const [a,b] of gaps){
@@ -445,13 +445,15 @@ function startGame() {
     }
   }
 
-  // Physical edge barriers keep the bus on each cross street while leaving both ends open to the main road.
+  // Cross-street barriers are split at both collector roads so every district remains connected.
   for(const z of junctions){
     for(const side of [-1,1]){
-      const edgeBody=world.createRigidBody(
-        RAPIER.RigidBodyDesc.fixed().setTranslation(0,.5,z+side*5.8)
-      );
-      world.createCollider(RAPIER.ColliderDesc.cuboid(43,.8,.25),edgeBody);
+      for(const [cx,half] of [[-39,4],[-5,20],[39,4]]){
+        const edgeBody=world.createRigidBody(
+          RAPIER.RigidBodyDesc.fixed().setTranslation(cx,.5,z+side*5.8)
+        );
+        world.createCollider(RAPIER.ColliderDesc.cuboid(half,.8,.25),edgeBody);
+      }
     }
   }
 
