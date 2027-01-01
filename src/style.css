@@ -17,7 +17,17 @@ canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!
 .speed small{font-size:7px}
 #status{position:absolute;z-index:2;top:calc(max(8px,env(safe-area-inset-top)) + 54px);left:max(9px,env(safe-area-inset-left));padding:6px 9px;border-radius:9px;background:#07130fb8;color:#d7e5d8;font-size:clamp(8px,1.5vw,10px);letter-spacing:.08em;pointer-events:none}
 .controls{position:absolute;z-index:3;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}
-.steering{display:flex;gap:12px;align-items:center;pointer-events:auto;padding:10px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#10251ed9,#07130fb8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.steering{display:flex;flex-direction:column;gap:5px;align-items:center;pointer-events:auto;padding:9px 13px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#10251ed9,#07130fb8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#steering-wheel{width:clamp(112px,25vw,164px);height:clamp(112px,25vw,164px);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;cursor:grab}
+#steering-wheel:active{cursor:grabbing}
+.wheel-ring{position:relative;width:100%;height:100%;border:clamp(10px,2vw,15px) solid #202a2e;border-radius:50%;background:radial-gradient(circle,#4b5556 0 17%,#1a2529 18% 23%,transparent 24%),conic-gradient(from 0deg,#aeb8b9,#273337 12%,#101719 24%,#849092 38%,#1a2428 50%,#9aa4a5 66%,#1b262a 82%,#aeb8b9);box-shadow:0 7px 16px #0009,inset 0 2px 5px #ffffff55,0 0 0 2px #8e9b9b88;transform:rotate(var(--wheel-rotation,0deg));transition:transform .035s linear}
+.wheel-ring:before{content:"";position:absolute;inset:7%;border:3px solid #111a1d;border-radius:50%;box-shadow:inset 0 0 5px #000}
+.wheel-spoke{position:absolute;display:block;background:linear-gradient(90deg,#121a1d,#687476 48%,#172124);border:1px solid #0c1214;box-shadow:0 2px 3px #0008}
+.spoke-top{width:13%;height:35%;left:43.5%;top:5%;border-radius:5px}
+.spoke-left{width:35%;height:13%;left:7%;top:61%;transform:rotate(28deg);border-radius:5px}
+.spoke-right{width:35%;height:13%;right:7%;top:61%;transform:rotate(-28deg);border-radius:5px}
+.wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:27%;height:27%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6c7979,#1a2528 70%);border:2px solid #aab4b455;color:#e4e9e6;font-size:clamp(10px,2vw,14px);font-weight:900;letter-spacing:.08em;box-shadow:0 2px 5px #0009}
+.wheel-label{font-size:8px;letter-spacing:.18em;color:#c6d5ca;font-weight:800}
 .pedals{display:flex;gap:9px;align-items:end;pointer-events:auto;padding:10px;border:1px solid #ffffff30;border-radius:24px;background:linear-gradient(145deg,#10251ed9,#07130fb8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .controls button{height:clamp(58px,15vh,82px);width:clamp(58px,15vw,82px);min-width:0;border-radius:50%;font-size:clamp(20px,4vw,28px);font-weight:900;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 5px 16px #0005,inset 0 1px #ffffff30}
 .steering button{background:radial-gradient(circle at 35% 25%,#52635c,#17251f 68%);border:2px solid #a9c0b04d}
@@ -39,7 +49,9 @@ canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!
  #status{top:calc(max(5px,env(safe-area-inset-top)) + 40px)}
  .controls{bottom:max(5px,env(safe-area-inset-bottom))}
  .controls{gap:8px}
- .steering,.pedals{padding:7px;gap:7px;border-radius:18px}
+ .steering,.pedals{padding:6px;gap:5px;border-radius:18px}
+ #steering-wheel{width:min(25vh,132px);height:min(25vh,132px)}
+ .wheel-label{font-size:7px}
  .controls button{height:min(18vh,68px);width:min(18vh,68px);font-size:22px}
  .pedals button{width:clamp(58px,9vw,72px);height:min(19vh,72px);border-radius:14px;font-size:9px}
  .pedals .accelerate{height:min(23vh,84px)}
@@ -49,6 +61,7 @@ canvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!
  .topbar .brand{max-width:33vw}
  .controls{bottom:max(12px,env(safe-area-inset-bottom))}
  .steering,.pedals{gap:6px;padding:7px}
+ #steering-wheel{width:clamp(96px,27vw,132px);height:clamp(96px,27vw,132px)}
  .controls button{height:clamp(54px,14vw,68px);width:clamp(54px,14vw,68px)}
  .pedals button{width:clamp(48px,13vw,62px);height:clamp(64px,17vw,78px);padding:4px;font-size:8px}
  .pedals .accelerate{height:clamp(76px,20vw,92px)}
